@@ -50,7 +50,7 @@ export function submitQuest(state,missionId,note,fileMeta){
 export function answerTrial(state,trialIndex,choice){
  const t=TRIALS[trialIndex];if(!t)return {ok:false};
  const correct=choice===t.correct;
- state.trial={date:localDay(),question:trialIndex,answered:true,correct};
+ state.trial={date:localDay(),question:trialIndex,answered:true,correct,explanation:t.why};
  state.history.unshift({type:"trial",text:correct?"Prueba de juicio superada":"Prueba de juicio fallida",at:new Date().toISOString()});
  // Trial score is a knowledge result, not proof of real-world mission completion.
  return {ok:true,correct,explanation:t.why};
