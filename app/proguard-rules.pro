@@ -1,1 +1,0 @@
-# Reglas ProGuard para LEVELING.

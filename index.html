@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Tu sistema personal de evolución. Misiones, atributos, experiencia y disciplina.">
+  <title>SOLO SYSTEM — Player Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">S</span><span>SOLO<span class="brand-muted"> SYSTEM</span></span></a>
+    <div class="system-status"><i></i> SYSTEM ONLINE</div>
+    <button class="icon-button" id="sound-toggle" aria-label="Activar o desactivar sonidos">♫</button>
+  </header>
+  <main class="shell">
+    <section class="hero panel">
+      <div class="hero-copy">
+        <p class="eyebrow">PLAYER STATUS <span id="today-label"></span></p>
+        <h1>EL DESPERTAR<br><span>COMIENZA HOY.</span></h1>
+        <p class="hero-sub">No esperes a convertirte en alguien distinto. Demuéstralo con tus acciones.</p>
+        <div class="rank-line"><span class="rank-emblem" id="rank-emblem">E</span><div><small>RANGO ACTUAL</small><strong id="rank-name">E — NOVATO</strong></div></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="orbital orbital-one"></div><div class="orbital orbital-two"></div>
+        <div class="core"><span>LV.</span><strong id="hero-level">01</strong><small>PLAYER</small></div>
+        <div class="visual-tag tag-top">EVOLUTION PROTOCOL</div><div class="visual-tag tag-bottom">LIMITS ARE TEMPORARY</div>
+      </div>
+    </section>
+    <section class="overview-grid">
+      <article class="panel level-panel">
+        <div class="section-heading"><div><p class="eyebrow">PROGRESIÓN</p><h2>Nivel del jugador</h2></div><span class="level-chip" id="level-chip">LV. 01</span></div>
+        <div class="xp-row"><strong id="xp-current">0 EXP</strong><span id="xp-next">100 EXP PARA EL SIGUIENTE NIVEL</span></div>
+        <div class="progress-track"><div class="progress-fill" id="xp-bar"></div></div>
+        <p class="microcopy" id="level-message">Cada acción cuenta. La constancia construye poder.</p>
+      </article>
+      <article class="panel streak-panel">
+        <p class="eyebrow">RACHA ACTUAL</p><div class="streak-number"><strong id="streak">0</strong><span>DÍAS</span></div>
+        <p class="microcopy">La disciplina se demuestra un día a la vez.</p>
+      </article>
+    </section>
+    <section class="content-grid">
+      <div class="main-column">
+        <section class="panel missions-panel">
+          <div class="section-heading"><div><p class="eyebrow">PROTOCOLO DIARIO</p><h2>Misiones activas</h2></div><span class="counter" id="mission-counter">0 / 0</span></div>
+          <div class="system-message"><span class="message-icon">!</span><p><strong>[SISTEMA]</strong> Tu progreso depende de tus decisiones. Completa las misiones de forma segura y registra tus avances.</p></div>
+          <div id="mission-list" class="mission-list"></div>
+          <button class="primary-button" id="refresh-missions">↻ &nbsp; GENERAR NUEVAS MISIONES</button>
+        </section>
+        <section class="panel attributes-panel">
+          <div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL JUGADOR</p><h2>Atributos</h2></div><span class="counter" id="stat-points">0 PUNTOS</span></div>
+          <p class="microcopy">Distribuye los puntos ganados al subir de nivel. Cada atributo representa una habilidad que puedes desarrollar en la vida real.</p>
+          <div id="attribute-list" class="attribute-list"></div>
+        </section>
+      </div>
+      <aside class="side-column">
+        <section class="panel profile-panel">
+          <p class="eyebrow">IDENTIDAD</p><div class="avatar">P</div><h2>JUGADOR</h2><p class="microcopy">El potencial no tiene rango.</p>
+          <div class="profile-data"><div><span>CLASE</span><strong>DESPERTADO</strong></div><div><span>RANGO</span><strong id="profile-rank">E</strong></div><div><span>EXP TOTAL</span><strong id="total-xp">0</strong></div></div>
+        </section>
+        <section class="panel quote-panel"><span class="quote-mark">“</span><p id="system-quote">El poder no se entrega. Se construye.</p><small>— SYSTEM</small></section>
+        <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">REGISTRO</p><h2>Actividad reciente</h2></div></div><div id="history-list" class="history-list"><p class="empty-state">Todavía no hay registros.</p></div></section>
+      </aside>
+    </section>
+    <footer>SOLO SYSTEM <span>•</span> TU HISTORIA, TUS DECISIONES. <span class="footer-version">BUILD 0.1.0</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

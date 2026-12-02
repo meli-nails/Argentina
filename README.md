@@ -1,27 +1,26 @@
-# LEVELING — Android
+# SOLO SYSTEM — Player Interface
 
-Aplicación Android nativa con estética de interfaz holográfica inspirada en Solo Leveling.
+Primera versión web del sistema personal de progresión inspirado en interfaces de RPG.
 
-## Funciones actuales
-- Misión diaria: 100 flexiones, 100 abdominales, 100 sentadillas y 10 km en 24 horas.
-- Registro de repeticiones y distancia en tramos de 100 metros.
-- EXP, niveles y rangos E, D, C, B, A, S y Nacional.
-- Recompensa única al completar la misión diaria y seguimiento de rachas.
-- Logros desbloqueables con recompensas reclamables una sola vez.
-- Inventario persistente y equipamiento de títulos.
-- Tienda cosmética con compras usando monedas ganadas en el juego.
-- Desafío diario de participación y desafío semanal de 1.000 acciones.
-- Guardado local con Android DataStore: progreso, monedas, EXP, inventario, títulos, logros y desafíos.
-- Recordatorio Android diario mediante WorkManager.
+## Estado actual
+- Panel de jugador con nivel, rango y EXP.
+- Misiones diarias y recompensas.
+- Seis atributos y puntos para distribuir al subir de nivel.
+- Racha diaria e historial local.
+- Persistencia mediante `localStorage`.
+- Efectos de sonido opcionales.
+- Diseño responsive para móvil y escritorio.
 
-## Pendiente
-- Registro e inicio de sesión.
-- Sincronización entre dispositivos.
-- Ranking global y ligas competitivas entre usuarios.
-Estas funciones requieren una instancia propia de Supabase. No se conectan bases de otros proyectos.
+## Ejecutar
+Abre `index.html` en un navegador o publica el repositorio con GitHub Pages.
 
-## Compilación
-JDK 17, Android SDK 35 y Gradle 8.9. GitHub Actions compila el APK debug y lo publica como artefacto `leveling-debug-apk`.
+## Importante
+Esta versión guarda los datos en el navegador del dispositivo. No hay cuenta, sincronización entre dispositivos ni validación automática de evidencias todavía. Las misiones son objetivos de desarrollo personal: no incluyen privación de sueño/comida, castigos físicos ni penalizaciones económicas.
 
-## Nota de uso
-Las cantidades de la misión reproducen el reto ficticio de la obra. La app permite registrar el progreso por partes y no debe incentivar entrenar con dolor, enfermedad o agotamiento.
+## Próximas etapas
+1. Afinar el diseño y la experiencia visual.
+2. Incorporar misiones configurables y desafíos especiales.
+3. Añadir almacenamiento en la nube y autenticación.
+4. Preparar la versión instalable PWA y, después, una app móvil nativa.
+
+**Build:** 0.1.0
