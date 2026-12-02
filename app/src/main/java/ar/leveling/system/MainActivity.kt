@@ -1,449 +1,107 @@
 package ar.leveling.system
-
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.datastore.preferences.core.*
+import androidx.datastore.preferences.preferencesDataStore
+import androidx.work.*
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.util.concurrent.TimeUnit
 
-private val Night = Color(0xFF050B16)
-private val Panel = Color(0xFF0B1728)
-private val Panel2 = Color(0xFF10243A)
-private val Cyan = Color(0xFF42C8FF)
-private val Blue = Color(0xFF287BFF)
-private val Muted = Color(0xFF8DA9C4)
-private val White = Color(0xFFEAF6FF)
-private val Green = Color(0xFF55E6AE)
-
-data class Quest(
-    val title: String,
-    val detail: String,
-    val target: Int,
-    val unit: String,
-    val exp: Int,
-    val coins: Int,
-    val category: String,
-    val isRecovery: Boolean = false,
-    val progress: Int = 0
-)
-
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent { LevelingApp() }
-    }
+private val android.content.Context.store by preferencesDataStore("leveling")
+private val bg=Color(0xFF050B16); private val panel=Color(0xFF10243A); private val cyan=Color(0xFF42C8FF); private val white=Color(0xFFEAF6FF); private val muted=Color(0xFF8DA9C4)
+private val dateKey=stringPreferencesKey("date"); private val pushKey=intPreferencesKey("push"); private val sitKey=intPreferencesKey("sit"); private val squatKey=intPreferencesKey("squat"); private val runKey=intPreferencesKey("run")
+private val expKey=intPreferencesKey("exp"); private val coinsKey=intPreferencesKey("coins"); private val actionsKey=longPreferencesKey("actions"); private val daysKey=intPreferencesKey("days"); private val streakKey=intPreferencesKey("streak"); private val lastDoneKey=stringPreferencesKey("last_done"); private val challengeKey=stringPreferencesKey("challenge_day"); private val challengesKey=intPreferencesKey("challenges"); private val rewardedKey=stringPreferencesKey("rewarded")
+data class Player(val push:Int=0,val sit:Int=0,val squat:Int=0,val run:Int=0,val exp:Int=0,val coins:Int=0,val actions:Long=0,val days:Int=0,val streak:Int=0,val challenges:Int=0,val joined:Boolean=false){
+ val level get()=exp/500+1
+ val rank get()=when(level){in 1..4->"E";in 5..9->"D";in 10..16->"C";in 17..24->"B";in 25..34->"A";in 35..49->"S";else->"NACIONAL"}
+ val score get()=actions+exp+days*500L+streak*100L+challenges*250L
 }
-
-@Composable
-fun LevelingApp() {
-    var experience by remember { mutableIntStateOf(0) }
-    var coins by remember { mutableIntStateOf(0) }
-    var level by remember { mutableIntStateOf(1) }
-    var completed by remember { mutableIntStateOf(0) }
-    var streak by remember { mutableIntStateOf(0) }
-    var rank by remember { mutableStateOf("E") }
-    var selectedTab by remember { mutableStateOf("SYSTEM") }
-    var difficulty by remember { mutableStateOf("Principiante") }
-    var onboardingDone by remember { mutableStateOf(false) }
-    var showReward by remember { mutableStateOf(false) }
-    var lastReward by remember { mutableStateOf("") }
-
-    val initialQuests = remember(difficulty) {
-        when (difficulty) {
-            "Intermedio" -> listOf(
-                Quest("Flexiones", "En series cómodas, descansando entre ellas.", 18, "reps", 35, 18, "FUERZA"),
-                Quest("Sentadillas", "Movimiento controlado y rango cómodo.", 30, "reps", 35, 18, "FUERZA"),
-                Quest("Caminata activa", "Ritmo que te permita hablar.", 20, "min", 30, 15, "RESISTENCIA"),
-                Quest("Plancha", "Detenete si perdés la postura.", 45, "seg", 25, 12, "CORE")
-            )
-            "Avanzado" -> listOf(
-                Quest("Flexiones", "Dividí el total en series con buena técnica.", 30, "reps", 40, 20, "FUERZA"),
-                Quest("Sentadillas", "Controlá la bajada y evitá rebotes.", 45, "reps", 40, 20, "FUERZA"),
-                Quest("Caminata o trote suave", "Elegí el ritmo según cómo te sientas.", 30, "min", 35, 18, "RESISTENCIA"),
-                Quest("Plancha", "Mantené una postura estable.", 60, "seg", 25, 12, "CORE")
-            )
-            else -> listOf(
-                Quest("Flexiones adaptadas", "Podés hacerlas contra una pared o apoyado en una superficie firme.", 8, "reps", 25, 12, "FUERZA"),
-                Quest("Sentadillas a silla", "Sentate y levantate de una silla estable.", 10, "reps", 25, 12, "FUERZA"),
-                Quest("Caminata", "A un ritmo cómodo, sin exigirte de más.", 10, "min", 25, 12, "RESISTENCIA"),
-                Quest("Movilidad", "Mové suavemente hombros, cadera y tobillos.", 5, "min", 20, 10, "RECUPERACIÓN", true)
-            )
-        }
-    }
-    var quests by remember(difficulty) { mutableStateOf(initialQuests) }
-
-    fun updateProgress(index: Int, value: Int) {
-        val old = quests[index]
-        val newValue = value.coerceIn(0, old.target)
-        if (old.progress < old.target && newValue == old.target) {
-            experience += old.exp
-            coins += old.coins
-            completed += 1
-            val newLevel = (experience / 250) + 1
-            if (newLevel > level) level = newLevel
-            rank = when (level) { in 1..3 -> "E"; in 4..6 -> "D"; in 7..10 -> "C"; in 11..15 -> "B"; in 16..22 -> "A"; in 23..32 -> "S"; else -> "NACIONAL" }
-            lastReward = "+${old.exp} EXP  •  +${old.coins} COINS"
-            showReward = true
-        }
-        quests = quests.toMutableList().also { it[index] = old.copy(progress = newValue) }
-    }
-
-    if (!onboardingDone) {
-        AwakeningScreen(
-            difficulty = difficulty,
-            onDifficulty = { difficulty = it },
-            onStart = { onboardingDone = true }
-        )
-    } else {
-        Surface(color = Night) {
-            Scaffold(
-                containerColor = Night,
-                bottomBar = {
-                    NavigationBar(containerColor = Color(0xFF081321), contentColor = Cyan) {
-                        val items = listOf(
-                            Triple("SYSTEM", "Sistema", Icons.Default.Home),
-                            Triple("QUEST", "Misiones", Icons.Default.FitnessCenter),
-                            Triple("RANK", "Liga", Icons.Default.EmojiEvents),
-                            Triple("PLAYER", "Jugador", Icons.Default.Person),
-                            Triple("SHOP", "Tienda", Icons.Default.ShoppingBag)
-                        )
-                        items.forEach { item ->
-                            NavigationBarItem(
-                                selected = selectedTab == item.first,
-                                onClick = { selectedTab = item.first },
-                                icon = { Icon(item.third, contentDescription = item.second) },
-                                label = { Text(item.second, fontSize = 10.sp) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Cyan,
-                                    selectedTextColor = Cyan,
-                                    indicatorColor = Panel2,
-                                    unselectedIconColor = Muted,
-                                    unselectedTextColor = Muted
-                                )
-                            )
-                        }
-                    }
-                }
-            ) { padding ->
-                when (selectedTab) {
-                    "QUEST" -> QuestScreen(quests, ::updateProgress, padding)
-                    "RANK" -> LeagueScreen(padding)
-                    "PLAYER" -> PlayerScreen(level, experience, rank, completed, streak, difficulty, padding)
-                    "SHOP" -> ShopScreen(coins, padding)
-                    else -> DashboardScreen(level, experience, coins, rank, streak, quests, padding) {
-                        selectedTab = "QUEST"
-                    }
-                }
-            }
-        }
-    }
-
-    if (showReward) {
-        AlertDialog(
-            onDismissRequest = { showReward = false },
-            containerColor = Panel,
-            title = { Text("QUEST COMPLETE", color = Green, fontWeight = FontWeight.Black) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Objetivo completado. Recompensa obtenida:", color = White)
-                    Text(lastReward, color = Cyan, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                    Text("El progreso se suma a tu evolución.", color = Muted)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showReward = false }) { Text("RECIBIR", color = Cyan) }
-            }
-        )
-    }
+class MainActivity:ComponentActivity(){
+ private val permission=registerForActivityResult(ActivityResultContracts.RequestPermission()){}
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
+  val request=PeriodicWorkRequestBuilder<DailyReminderWorker>(24,TimeUnit.HOURS).setInitialDelay(1,TimeUnit.HOURS).build()
+  WorkManager.getInstance(this).enqueueUniquePeriodicWork("leveling-reminder",ExistingPeriodicWorkPolicy.UPDATE,request)
+  if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(this,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+  setContent{App(this)}
+ }
 }
-
-@Composable
-fun AwakeningScreen(difficulty: String, onDifficulty: (String) -> Unit, onStart: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF102C4A), Night, Color(0xFF030711)))
-        ).padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text("SYSTEM", color = Cyan, fontSize = 14.sp, letterSpacing = 8.sp, fontWeight = FontWeight.Bold)
-            Text("¿ESTÁS LISTO
-PARA DESPERTAR?", color = White, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-            Text("Tu progreso comienza con una decisión. Elegí tu punto de partida; el Sistema ajustará tus desafíos gradualmente.", color = Muted, textAlign = TextAlign.Center)
-            PanelCard {
-                Text("SELECCIONÁ TU NIVEL INICIAL", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                listOf("Principiante", "Intermedio", "Avanzado").forEach { option ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable { onDifficulty(option) }.padding(vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = difficulty == option, onClick = { onDifficulty(option) }, colors = RadioButtonDefaults.colors(selectedColor = Cyan))
-                        Text(option.uppercase(), color = if (difficulty == option) White else Muted, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-            NeonButton("INICIAR DESPERTAR", onStart)
-            Text("Entrená con técnica. Descansar también es progresar.", color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center)
-        }
-    }
+private fun playerFlow(c:android.content.Context)=c.store.data.map{d->
+ val today=LocalDate.now().toString()
+ if(d[dateKey]!=today)Player(exp=d[expKey]?:0,coins=d[coinsKey]?:0,actions=d[actionsKey]?:0L,days=d[daysKey]?:0,streak=d[streakKey]?:0,challenges=d[challengesKey]?:0,joined=d[challengeKey]==today)
+ else Player(d[pushKey]?:0,d[sitKey]?:0,d[squatKey]?:0,d[runKey]?:0,d[expKey]?:0,d[coinsKey]?:0,d[actionsKey]?:0L,d[daysKey]?:0,d[streakKey]?:0,d[challengesKey]?:0,d[challengeKey]==today)
 }
-
-@Composable
-fun DashboardScreen(level: Int, exp: Int, coins: Int, rank: String, streak: Int, quests: List<Quest>, padding: PaddingValues, onQuests: () -> Unit) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
-        contentPadding = PaddingValues(top = 24.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text("SYSTEM INTERFACE", color = Cyan, letterSpacing = 3.sp, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("PLAYER DASHBOARD", color = White, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                }
-                RankChip(rank)
-            }
-        }
-        item {
-            PanelCard {
-                Text("PLAYER STATUS", color = Cyan, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text("LV. $level", color = White, fontSize = 36.sp, fontWeight = FontWeight.Black)
-                    Spacer(Modifier.width(12.dp))
-                    Text("RANGO $rank", color = Cyan, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
-                }
-                ProgressBar((exp % 250) / 250f)
-                Text("$exp EXP TOTAL  •  ${250 - (exp % 250)} EXP PARA SUBIR", color = Muted, fontSize = 10.sp)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    StatPill("COINS", coins.toString())
-                    StatPill("RACHA", "$streak días")
-                    StatPill("QUESTS", quests.count { it.progress >= it.target }.toString())
-                }
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("DAILY QUEST", color = White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("24H", color = Cyan, fontWeight = FontWeight.Bold)
-            }
-            Text("El Sistema ha asignado tus objetivos.", color = Muted, fontSize = 12.sp)
-        }
-        items(quests.size) { index ->
-            val quest = quests[index]
-            QuestCard(quest, compact = true, onIncrement = {
-                if (quest.progress < quest.target) updateQuestFromCard(index, quest, quests)
-            })
-        }
-        item { NeonButton("VER TODAS LAS MISIONES", onQuests) }
-        item { Text("SYSTEM NOTICE  •  La constancia supera a la intensidad.", color = Muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-    }
+@Composable private fun App(c:android.content.Context){
+ val p by playerFlow(c).collectAsState(Player()); val scope=rememberCoroutineScope(); var tab by remember{mutableIntStateOf(0)}
+ suspend fun action(which:String,delta:Int){c.store.edit{d->
+  val today=LocalDate.now().toString()
+  if(d[dateKey]!=today){d[dateKey]=today;d[pushKey]=0;d[sitKey]=0;d[squatKey]=0;d[runKey]=0}
+  val key=when(which){"push"->pushKey;"sit"->sitKey;"squat"->squatKey;else->runKey}; val cap=if(which=="run")10000 else 100
+  val old=d[key]?:0; val next=(old+delta).coerceIn(0,cap); val gain=(next-old).coerceAtLeast(0); d[key]=next
+  if(gain>0){d[expKey]=(d[expKey]?:0)+(if(which=="run")gain/100 else gain);d[actionsKey]=(d[actionsKey]?:0L)+gain}
+  val done=(d[pushKey]?:0)>=100&&(d[sitKey]?:0)>=100&&(d[squatKey]?:0)>=100&&(d[runKey]?:0)>=10000
+  if(done&&d[rewardedKey]!=today){d[rewardedKey]=today;d[expKey]=(d[expKey]?:0)+500;d[coinsKey]=(d[coinsKey]?:0)+100;d[daysKey]=(d[daysKey]?:0)+1;d[streakKey]=if(d[lastDoneKey]==LocalDate.now().minusDays(1).toString())(d[streakKey]?:0)+1 else 1;d[lastDoneKey]=today}
+ }}
+ MaterialTheme(colorScheme=darkColorScheme(primary=cyan,background=bg,surface=panel)){
+  Scaffold(containerColor=bg,bottomBar={NavigationBar(containerColor=Color(0xFF081321)){listOf("Sistema","Misiones","Liga","Jugador").forEachIndexed{i,s->NavigationBarItem(selected=tab==i,onClick={tab=i},icon={Text(listOf("⌂","⚔","♛","◉")[i],color=cyan)},label={Text(s)})}}}){pad->
+   when(tab){1->Missions(p,pad){k,n->scope.launch{action(k,n)}};2->League(p,pad);3->Profile(p,pad);else->Home(p,pad,{tab=1},{scope.launch{c.store.edit{d->val today=LocalDate.now().toString();if(d[challengeKey]!=today){d[challengeKey]=today;d[challengesKey]=(d[challengesKey]?:0)+1;d[expKey]=(d[expKey]?:0)+50}}}})}
+  }
+ }
 }
-
-private fun updateQuestFromCard(index: Int, quest: Quest, quests: List<Quest>) {
-    // El botón de avance detallado está disponible en la pestaña Misiones.
+private data class Mission(val key:String,val title:String,val value:Int,val target:Int)
+private fun missions(p:Player)=listOf(Mission("push","Flexiones",p.push,100),Mission("sit","Abdominales",p.sit,100),Mission("squat","Sentadillas",p.squat,100),Mission("run","Carrera",p.run,10000))
+@Composable private fun Home(p:Player,pad:PaddingValues,open:()->Unit,challenge:()->Unit){
+ Column(Modifier.fillMaxSize().padding(pad).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+  Text("SYSTEM INTERFACE",color=cyan,letterSpacing=3.sp)
+  BoxCard{Text("PLAYER STATUS",color=cyan);Text("LEVEL ${p.level}",color=white,fontSize=34.sp,fontWeight=FontWeight.Black);Text("RANK ${p.rank} • ${p.exp} EXP",color=cyan);Text("COINS ${p.coins}  •  RACHA ${p.streak} días",color=muted);Text("Objetivos completados: ${missions(p).count{it.value>=it.target}}/4",color=white)}
+  BoxCard{Text("DAILY QUEST",color=cyan);Text("100 flexiones • 100 abdominales • 100 sentadillas • 10 km",color=white);Text("Misión original de Jinwoo • límite de 24 horas",color=muted);ActionButton("ABRIR MISIONES",open)}
+  BoxCard{Text("DESAFÍO DIARIO",color=cyan);Text("Participá y sumá puntos de competencia.",color=white);ActionButton("PARTICIPAR  +50 EXP",challenge)}
+ }
 }
-
-@Composable
-fun QuestScreen(quests: List<Quest>, onProgress: (Int, Int) -> Unit, padding: PaddingValues) {
-    LazyColumn(
-        Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
-        contentPadding = PaddingValues(vertical = 22.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        item {
-            Text("DAILY QUEST", color = Cyan, fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
-            Text("Tus objetivos", color = White, fontSize = 27.sp, fontWeight = FontWeight.Black)
-            Text("Completá cada objetivo a tu ritmo y con buena técnica.", color = Muted, fontSize = 12.sp)
-        }
-        items(quests.size) { index ->
-            val quest = quests[index]
-            PanelCard {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(quest.category, color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Text(if (quest.progress >= quest.target) "COMPLETE" else "ACTIVE", color = if (quest.progress >= quest.target) Green else Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                }
-                Text(quest.title, color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(quest.detail, color = Muted, fontSize = 12.sp)
-                ProgressBar(quest.progress.toFloat() / quest.target)
-                Text("${quest.progress} / ${quest.target} ${quest.unit}", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(
-                        onClick = { onProgress(index, (quest.progress - 1).coerceAtLeast(0)) },
-                        enabled = quest.progress > 0,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Muted)
-                    ) { Text("−") }
-                    OutlinedButton(
-                        onClick = { onProgress(index, (quest.progress + 1).coerceAtMost(quest.target)) },
-                        enabled = quest.progress < quest.target,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Cyan)
-                    ) { Text("+1") }
-                    Spacer(Modifier.weight(1f))
-                    Text("+${quest.exp} EXP", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("+${quest.coins} C", color = Color(0xFFFFD36A), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-        item {
-            Text("Si sentís dolor, mareos o malestar, detené la actividad. Podés ajustar el objetivo o descansar.", color = Muted, fontSize = 11.sp)
-        }
-    }
+@Composable private fun Missions(p:Player,pad:PaddingValues,change:(String,Int)->Unit){
+ LazyColumn(Modifier.fillMaxSize().padding(pad).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp),contentPadding=PaddingValues(bottom=20.dp)){
+  item{Text("DAILY QUEST",color=cyan);Text("Preparación para volverse fuerte",color=white,fontSize=23.sp,fontWeight=FontWeight.Black);Text("100 flexiones, 100 abdominales, 100 sentadillas y 10 km en 24 horas.",color=muted)}
+  items(missions(p)){m->BoxCard{
+   Text(m.title.uppercase(),color=cyan,fontWeight=FontWeight.Bold)
+   Text(if(m.key=="run")"${String.format("%.1f",m.value/1000f)} / 10 km" else "${m.value} / 100 repeticiones",color=white)
+   LinearProgressIndicator(progress={m.value.toFloat()/m.target},color=cyan,trackColor=Color(0xFF1A3047),modifier=Modifier.fillMaxWidth())
+   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick={change(m.key,if(m.key=="run")-100 else -1)},enabled=m.value>0){Text("−")};ActionButton(if(m.key=="run")"+100 m" else "+1 rep"){change(m.key,if(m.key=="run")100 else 1)}}
+  }}
+  item{Text("Registrá únicamente lo que hiciste. Detenete ante dolor, mareos o malestar.",color=muted,fontSize=11.sp)}
+ }
 }
-
-@Composable
-fun LeagueScreen(padding: PaddingValues) {
-    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("HUNTER LEAGUE", color = Cyan, fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
-        Text("Clasificación", color = White, fontSize = 27.sp, fontWeight = FontWeight.Black)
-        PanelCard {
-            Text("LIGAS COMPETITIVAS", color = Cyan, fontWeight = FontWeight.Bold)
-            Text("La competencia global llegará con cuentas y sincronización online.", color = White)
-            Text("Esta versión todavía no publica ni compara resultados entre usuarios.", color = Muted, fontSize = 12.sp)
-        }
-        PanelCard {
-            Text("TU CAMINO", color = Cyan, fontWeight = FontWeight.Bold)
-            Text("E  →  D  →  C  →  B  →  A  →  S", color = White, fontSize = 18.sp, fontWeight = FontWeight.Black)
-            Text("Los rangos se basarán en constancia y progreso verificable, no solamente en volumen de ejercicio.", color = Muted, fontSize = 12.sp)
-        }
-    }
+@Composable private fun League(p:Player,pad:PaddingValues){
+ Column(Modifier.fillMaxSize().padding(pad).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+  Text("HUNTER LEAGUE",color=cyan);Text("Competencia",color=white,fontSize=26.sp,fontWeight=FontWeight.Black)
+  BoxCard{Text("PUNTUACIÓN PERSONAL",color=cyan);Text(p.score.toString(),color=white,fontSize=34.sp,fontWeight=FontWeight.Black);Text("Acciones + EXP + días completos + racha + desafíos.",color=muted)}
+  BoxCard{Text("RANKING GLOBAL",color=cyan);Text("Pendiente de conectar cuentas y servidor. No mostramos puestos ficticios.",color=white)}
+ }
 }
-
-@Composable
-fun PlayerScreen(level: Int, exp: Int, rank: String, completed: Int, streak: Int, difficulty: String, padding: PaddingValues) {
-    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("PLAYER PROFILE", color = Cyan, fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
-        Text("Cazador", color = White, fontSize = 27.sp, fontWeight = FontWeight.Black)
-        PanelCard {
-            Text("NIVEL $level  •  RANGO $rank", color = Cyan, fontWeight = FontWeight.Bold)
-            ProgressBar((exp % 250) / 250f)
-            Text("$exp EXP acumulada", color = Muted, fontSize = 12.sp)
-            StatRow("FUERZA", "En desarrollo")
-            StatRow("RESISTENCIA", "En desarrollo")
-            StatRow("AGILIDAD", "En desarrollo")
-            StatRow("DISCIPLINA", "En desarrollo")
-            StatRow("CONSTANCIA", "En desarrollo")
-        }
-        PanelCard {
-            StatRow("MISIONES COMPLETADAS", completed.toString())
-            StatRow("RACHA ACTUAL", "$streak días")
-            StatRow("DIFICULTAD INICIAL", difficulty)
-        }
-    }
+@Composable private fun Profile(p:Player,pad:PaddingValues){
+ Column(Modifier.fillMaxSize().padding(pad).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+  Text("PLAYER PROFILE",color=cyan);Text("Cazador",color=white,fontSize=26.sp,fontWeight=FontWeight.Black)
+  BoxCard{listOf("Nivel" to p.level.toString(),"Rango" to p.rank,"EXP" to p.exp.toString(),"Monedas" to p.coins.toString(),"Acciones" to p.actions.toString(),"Misiones completas" to p.days.toString(),"Racha" to p.streak.toString(),"Desafíos" to p.challenges.toString()).forEach{Text(it.first+" : "+it.second,color=white)}}
+ }
 }
-
-@Composable
-fun ShopScreen(coins: Int, padding: PaddingValues) {
-    Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("SYSTEM SHOP", color = Cyan, fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
-        Text("Tienda", color = White, fontSize = 27.sp, fontWeight = FontWeight.Black)
-        PanelCard {
-            Text("SALDO: $coins COINS", color = Color(0xFFFFD36A), fontSize = 18.sp, fontWeight = FontWeight.Black)
-            ShopItem("Marco de perfil azul", "Cosmético de perfil", 120)
-            ShopItem("Título: Despertado", "Título permanente", 250)
-            ShopItem("Tema: Portal", "Personalización visual", 300)
-        }
-        Text("Los objetos se habilitarán con inventario persistente en la siguiente iteración.", color = Muted, fontSize = 11.sp)
-    }
-}
-
-@Composable
-fun ShopItem(name: String, detail: String, price: Int) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(name, color = White, fontWeight = FontWeight.Bold)
-            Text(detail, color = Muted, fontSize = 11.sp)
-        }
-        Text("$price C", color = Cyan, fontWeight = FontWeight.Bold)
-    }
-    HorizontalDivider(color = Color(0xFF1C3A55))
-}
-
-@Composable
-fun StatRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        Text(value, color = White, fontSize = 12.sp)
-    }
-}
-
-@Composable
-fun RankChip(rank: String) {
-    Surface(color = Panel2, shape = RoundedCornerShape(10.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Cyan.copy(alpha = 0.5f))) {
-        Text("RANK $rank", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-    }
-}
-
-@Composable
-fun StatPill(label: String, value: String) {
-    Column(Modifier.background(Color(0xFF10243A), RoundedCornerShape(9.dp)).padding(10.dp)) {
-        Text(label, color = Muted, fontSize = 9.sp)
-        Text(value, color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-fun ProgressBar(progress: Float) {
-    Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF1A3047), RoundedCornerShape(20.dp))) {
-        Box(
-            Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight()
-                .background(Brush.horizontalGradient(listOf(Blue, Cyan)), RoundedCornerShape(20.dp))
-        )
-    }
-}
-
-@Composable
-fun PanelCard(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Panel2, Panel)), RoundedCornerShape(15.dp))
-            .border(1.dp, Cyan.copy(alpha = 0.22f), RoundedCornerShape(15.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        content = content
-    )
-}
-
-@Composable
-fun QuestCard(quest: Quest, compact: Boolean, onIncrement: () -> Unit) {
-    PanelCard {
-        Text(quest.category, color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-        Text(quest.title, color = White, fontWeight = FontWeight.Bold)
-        ProgressBar(quest.progress.toFloat() / quest.target)
-        Text("${quest.progress}/${quest.target} ${quest.unit}", color = Muted, fontSize = 11.sp)
-        if (compact) {
-            Text("Abrí Misiones para registrar tu progreso.", color = Muted, fontSize = 10.sp)
-        }
-    }
-}
-
-@Composable
-fun NeonButton(label: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(54.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Blue, contentColor = White),
-        shape = RoundedCornerShape(10.dp)
-    ) {
-        Text(label, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-    }
-}
+@Composable private fun BoxCard(content:@Composable ColumnScope.()->Unit){Column(Modifier.fillMaxWidth().background(panel,RoundedCornerShape(14.dp)).border(1.dp,cyan.copy(alpha=.25f),RoundedCornerShape(14.dp)).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)}
+@Composable private fun ActionButton(label:String,onClick:()->Unit){Button(onClick=onClick,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF287BFF))){Text(label,color=white,fontWeight=FontWeight.Bold)}}
