@@ -1,75 +1,46 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#07111f">
-  <meta name="description" content="Tu sistema personal de evolución. Misiones, atributos, experiencia y disciplina.">
-  <title>SOLO SYSTEM — Player Interface</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050a12"><meta name="description" content="SOLO SYSTEM — Protocolo de evolución del jugador">
+<title>SOLO SYSTEM // PLAYER TERMINAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">S</span><span>SOLO<span class="brand-muted"> SYSTEM</span></span></a>
-    <div class="system-status"><i></i> SYSTEM ONLINE</div>
-    <button class="icon-button" id="sound-toggle" aria-label="Activar o desactivar sonidos">♫</button>
-  </header>
-  <main class="shell">
-    <section class="hero panel">
-      <div class="hero-copy">
-        <p class="eyebrow">PLAYER STATUS <span id="today-label"></span></p>
-        <h1>EL DESPERTAR<br><span>COMIENZA HOY.</span></h1>
-        <p class="hero-sub">No esperes a convertirte en alguien distinto. Demuéstralo con tus acciones.</p>
-        <div class="rank-line"><span class="rank-emblem" id="rank-emblem">E</span><div><small>RANGO ACTUAL</small><strong id="rank-name">E — NOVATO</strong></div></div>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="orbital orbital-one"></div><div class="orbital orbital-two"></div>
-        <div class="core"><span>LV.</span><strong id="hero-level">01</strong><small>PLAYER</small></div>
-        <div class="visual-tag tag-top">EVOLUTION PROTOCOL</div><div class="visual-tag tag-bottom">LIMITS ARE TEMPORARY</div>
-      </div>
-    </section>
-    <section class="overview-grid">
-      <article class="panel level-panel">
-        <div class="section-heading"><div><p class="eyebrow">PROGRESIÓN</p><h2>Nivel del jugador</h2></div><span class="level-chip" id="level-chip">LV. 01</span></div>
-        <div class="xp-row"><strong id="xp-current">0 EXP</strong><span id="xp-next">100 EXP PARA EL SIGUIENTE NIVEL</span></div>
-        <div class="progress-track"><div class="progress-fill" id="xp-bar"></div></div>
-        <p class="microcopy" id="level-message">Cada acción cuenta. La constancia construye poder.</p>
-      </article>
-      <article class="panel streak-panel">
-        <p class="eyebrow">RACHA ACTUAL</p><div class="streak-number"><strong id="streak">0</strong><span>DÍAS</span></div>
-        <p class="microcopy">La disciplina se demuestra un día a la vez.</p>
-      </article>
-    </section>
-    <section class="content-grid">
-      <div class="main-column">
-        <section class="panel missions-panel">
-          <div class="section-heading"><div><p class="eyebrow">PROTOCOLO DIARIO</p><h2>Misiones activas</h2></div><span class="counter" id="mission-counter">0 / 0</span></div>
-          <div class="system-message"><span class="message-icon">!</span><p><strong>[SISTEMA]</strong> Tu progreso depende de tus decisiones. Completa las misiones de forma segura y registra tus avances.</p></div>
-          <div id="mission-list" class="mission-list"></div>
-          <button class="primary-button" id="refresh-missions">↻ &nbsp; GENERAR NUEVAS MISIONES</button>
-        </section>
-        <section class="panel attributes-panel">
-          <div class="section-heading"><div><p class="eyebrow">ANÁLISIS DEL JUGADOR</p><h2>Atributos</h2></div><span class="counter" id="stat-points">0 PUNTOS</span></div>
-          <p class="microcopy">Distribuye los puntos ganados al subir de nivel. Cada atributo representa una habilidad que puedes desarrollar en la vida real.</p>
-          <div id="attribute-list" class="attribute-list"></div>
-        </section>
-      </div>
-      <aside class="side-column">
-        <section class="panel profile-panel">
-          <p class="eyebrow">IDENTIDAD</p><div class="avatar">P</div><h2>JUGADOR</h2><p class="microcopy">El potencial no tiene rango.</p>
-          <div class="profile-data"><div><span>CLASE</span><strong>DESPERTADO</strong></div><div><span>RANGO</span><strong id="profile-rank">E</strong></div><div><span>EXP TOTAL</span><strong id="total-xp">0</strong></div></div>
-        </section>
-        <section class="panel quote-panel"><span class="quote-mark">“</span><p id="system-quote">El poder no se entrega. Se construye.</p><small>— SYSTEM</small></section>
-        <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">REGISTRO</p><h2>Actividad reciente</h2></div></div><div id="history-list" class="history-list"><p class="empty-state">Todavía no hay registros.</p></div></section>
-      </aside>
-    </section>
-    <footer>SOLO SYSTEM <span>•</span> TU HISTORIA, TUS DECISIONES. <span class="footer-version">BUILD 0.1.0</span></footer>
-  </main>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+<div class="scanlines"></div><div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header class="topbar"><a class="brand" href="#"><span class="brand-icon">S</span><span>SOLO<span class="brand-dim"> SYSTEM</span></span></a><div class="top-center"><span class="live-dot"></span> SYSTEM CONNECTION <b>ESTABLISHED</b></div><button class="sound-btn" id="sound-toggle" aria-label="Sonido">♫</button></header>
+<main class="layout">
+<section class="hero panel">
+ <div class="hero-content"><div class="eyebrow"><span>PLAYER IDENTIFICATION</span><i>NO. 001</i></div><p class="hero-kicker">THE WORLD DOES NOT WAIT.</p><h1>ARISE<span>.</span></h1><p class="hero-description">El sistema no recompensa tus intenciones. Registra tus acciones. Supera tus límites. Evoluciona.</p>
+ <div class="player-line"><div class="rank-seal" id="rank-seal">E</div><div><small>HUNTER CLASSIFICATION</small><strong id="rank-label">E-RANK // UNAWAKENED</strong></div><div class="divider-v"></div><div><small>PLAYER LEVEL</small><strong id="level-number">01</strong></div></div>
+ </div><div class="hero-art"><div class="ring ring-outer"></div><div class="ring ring-mid"></div><div class="ring ring-inner"></div><div class="sigil">S</div><div class="art-caption">AWAKENING<br>PROTOCOL <b>01</b></div><span class="art-cross cross-a">+</span><span class="art-cross cross-b">+</span></div>
+ <div class="hero-index">SYSTEM / 001 <span>PERSONAL EVOLUTION INTERFACE</span></div>
+</section>
+<section class="stat-strip">
+ <article class="panel xp-card"><div class="card-label">EXPERIENCE POINTS <span>EXP</span></div><div class="xp-numbers"><strong id="xp-value">0</strong><small id="xp-required">/ 100 EXP</small></div><div class="xp-track"><i id="xp-fill"></i></div><div class="xp-foot"><span>LEVEL PROGRESSION</span><b id="xp-left">100 EXP TO NEXT LEVEL</b></div></article>
+ <article class="panel streak-card"><div class="card-label">CONSECUTIVE DAYS <span>STREAK</span></div><div class="streak-value"><strong id="streak-value">00</strong><small>DAYS</small></div><p>La continuidad define al jugador.</p></article>
+ <article class="panel integrity-card"><div class="card-label">SYSTEM INTEGRITY <span>ANTI-CHEAT</span></div><div class="integrity-state"><i></i><strong>HONEST PROTOCOL</strong></div><p>Declaraciones y evidencias se registran por separado. Sin verificación, no hay EXP.</p></article>
+</section>
+<div class="main-grid">
+ <div class="primary-column">
+  <section class="panel section-panel mission-panel"><div class="section-head"><div><div class="eyebrow">01 / ACTIVE QUESTS</div><h2>MISIONES <em>DEL SISTEMA</em></h2></div><div class="quest-count"><strong id="quest-count">0/0</strong><small>RESUELTAS</small></div></div>
+  <div class="system-alert"><span class="alert-symbol">!</span><div><b>MENSAJE DEL SISTEMA</b><p>Las misiones son asignadas por el Sistema. Presentar una declaración no equivale a completarlas. Las pruebas quedan pendientes hasta su validación.</p></div></div>
+  <div id="mission-list" class="mission-list"></div>
+  <div class="quest-footer"><span id="deadline-label">DAILY RESET // 23:59</span><span>DIFFICULTY <b>EXTREME</b></span></div>
+  </section>
+  <section class="panel section-panel attributes-panel"><div class="section-head"><div><div class="eyebrow">02 / PLAYER PARAMETERS</div><h2>ATRIBUTOS <em>DEL JUGADOR</em></h2></div><div class="points-box"><strong id="free-points">0</strong><small>AVAILABLE POINTS</small></div></div><p class="section-note">Los puntos se obtienen al subir de nivel. No se pueden comprar ni generar manualmente.</p><div id="attribute-list" class="attribute-list"></div></section>
+ </div>
+ <aside class="secondary-column">
+  <section class="panel section-panel challenge-panel"><div class="eyebrow">03 / SYSTEM TRIAL</div><h2>PRUEBA <em>DE JUICIO</em></h2><div class="trial-status"><span class="trial-icon">⌁</span><span>KNOWLEDGE CHECK // RANDOMIZED</span></div><p id="trial-question" class="trial-question">El Sistema está preparando una prueba...</p><div id="trial-options" class="trial-options"></div><div id="trial-feedback" class="trial-feedback" aria-live="polite"></div></section>
+  <section class="panel section-panel player-card"><div class="eyebrow">04 / PLAYER PROFILE</div><div class="player-avatar">P<span></span></div><h3>THE PLAYER</h3><p>UNREGISTERED AWAKENING</p><div class="profile-stats"><div><small>TOTAL EXP</small><b id="total-exp">0</b></div><div><small>QUESTS APPROVED</small><b id="approved-count">0</b></div><div><small>QUESTS FAILED</small><b id="failed-count">0</b></div></div></section>
+  <section class="panel section-panel log-panel"><div class="section-head"><div><div class="eyebrow">05 / SYSTEM LOG</div><h2>REGISTRO <em>DEL SISTEMA</em></h2></div></div><div id="history-list" class="history-list"><p class="empty-state">No hay registros disponibles.</p></div></section>
+ </aside>
+</div>
+<footer><span>SOLO SYSTEM // EXTREME PROTOCOL</span><span>YOUR ACTIONS DEFINE YOUR RANK.</span><span id="clock">--:--:--</span></footer>
+</main>
+<div class="modal-backdrop" id="evidence-modal" hidden><section class="modal panel" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close" aria-label="Cerrar">×</button><div class="eyebrow">SYSTEM // QUEST SUBMISSION</div><h2 id="modal-title">PRESENTAR <em>EVIDENCIA</em></h2><p id="modal-mission-title" class="modal-mission"></p><p class="modal-copy">Describe qué hiciste y adjunta una prueba relacionada. La misión quedará como <b>DECLARADA / PENDIENTE</b>. Esta versión no puede verificar por sí sola que una actividad física ocurrió: no otorgará EXP automáticamente.</p><label for="evidence-note">REGISTRO DE EJECUCIÓN</label><textarea id="evidence-note" rows="4" maxlength="700" placeholder="Describe el resultado concreto, duración y qué aprendiste..."></textarea><label for="evidence-file">ARCHIVO DE EVIDENCIA (FOTO O DOCUMENTO)</label><input id="evidence-file" type="file" accept="image/*,.pdf,.txt,.doc,.docx"><div class="file-hint" id="file-hint">No se sube a ningún servidor en esta versión.</div><div class="modal-actions"><button class="secondary-btn" id="cancel-submit">CANCELAR</button><button class="primary-btn" id="submit-evidence">ENVIAR DECLARACIÓN</button></div></section></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body></html>
