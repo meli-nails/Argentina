@@ -61,6 +61,7 @@ private val inventoryKey=stringSetPreferencesKey("inventory")
 private val equippedKey=stringPreferencesKey("equipped_title")
 private val claimedKey=stringSetPreferencesKey("claimed_achievements")
 private val challengeProgressKey=intPreferencesKey("challenge_progress")
+private val challengeWeekKey=stringPreferencesKey("challenge_week")
 private val challengeRewardKey=stringPreferencesKey("challenge_rewarded_week")
 
 data class Player(
@@ -121,6 +122,7 @@ private fun weekId():String=LocalDate.now().with(java.time.DayOfWeek.MONDAY).toS
    val next=(old+delta).coerceIn(0,cap)
    val gain=(next-old).coerceAtLeast(0)
    d[key]=next
+   if(d[challengeWeekKey]!=weekId()){d[challengeWeekKey]=weekId();d[challengeProgressKey]=0}
    if(gain>0){
     d[expKey]=(d[expKey]?:0)+(if(which=="run")gain/100 else gain)
     d[actionsKey]=(d[actionsKey]?:0L)+gain
@@ -243,10 +245,7 @@ private val shopItems=listOf(
    Text(m.detail,color=muted,fontSize=12.sp)
    ProgressBar(m.value.toFloat()/m.target)
    Text(if(m.key=="run")"${"%.1f".format(m.value/1000f)} / 10 km" else "${m.value} / 100 repeticiones",color=white,fontWeight=FontWeight.Bold)
-   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-    OutlinedButton(onClick={change(m.key,if(m.key=="run")-100 else -1)},enabled=m.value>0){Text("−")}
-    ActionButton(if(m.key=="run")"+100 m" else "+1 rep"){change(m.key,if(m.key=="run")100 else 1)}
-   }
+   ActionButton(if(m.key=="run")"+100 m" else "+1 rep"){change(m.key,if(m.key=="run")100 else 1)}
   }}
   item{Text("Registrá actividad real. No hace falta hacer todas las repeticiones de una vez. Descansá y detenete si sentís dolor o mareos.",color=muted,fontSize=11.sp)}
  }
