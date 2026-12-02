@@ -1,13 +1,27 @@
 # LEVELING — Android
-## Implementado en 0.2.0
-- Misión diaria de Jinwoo: 100 flexiones, 100 abdominales, 100 sentadillas y 10 km de carrera en 24 horas.
+
+Aplicación Android nativa con estética de interfaz holográfica inspirada en Solo Leveling.
+
+## Funciones actuales
+- Misión diaria: 100 flexiones, 100 abdominales, 100 sentadillas y 10 km en 24 horas.
 - Registro de repeticiones y distancia en tramos de 100 metros.
-- Persistencia Android DataStore: EXP, monedas, acciones, rachas, días completos y desafíos.
-- Niveles, rangos, puntuación personal y desafío diario.
-- Recordatorio Android mediante WorkManager y permiso de notificaciones.
-- El ranking global no se simula: requiere cuentas y backend.
+- EXP, niveles y rangos E, D, C, B, A, S y Nacional.
+- Recompensa única al completar la misión diaria y seguimiento de rachas.
+- Logros desbloqueables con recompensas reclamables una sola vez.
+- Inventario persistente y equipamiento de títulos.
+- Tienda cosmética con compras usando monedas ganadas en el juego.
+- Desafío diario de participación y desafío semanal de 1.000 acciones.
+- Guardado local con Android DataStore: progreso, monedas, EXP, inventario, títulos, logros y desafíos.
+- Recordatorio Android diario mediante WorkManager.
+
 ## Pendiente
-Registro/inicio de sesión, sincronización y clasificación mundial requieren una instancia propia de Supabase. No se reutilizan bases de otras aplicaciones.
+- Registro e inicio de sesión.
+- Sincronización entre dispositivos.
+- Ranking global y ligas competitivas entre usuarios.
+Estas funciones requieren una instancia propia de Supabase. No se conectan bases de otros proyectos.
+
 ## Compilación
-JDK 17, Android SDK 35 y Gradle 8.9. GitHub Actions publica el APK debug como artefacto leveling-debug-apk.
-La misión reproduce cantidades ficticias de una obra. No entrenes con dolor ni uses castigos físicos reales.
+JDK 17, Android SDK 35 y Gradle 8.9. GitHub Actions compila el APK debug y lo publica como artefacto `leveling-debug-apk`.
+
+## Nota de uso
+Las cantidades de la misión reproducen el reto ficticio de la obra. La app permite registrar el progreso por partes y no debe incentivar entrenar con dolor, enfermedad o agotamiento.
