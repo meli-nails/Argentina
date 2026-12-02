@@ -26,6 +26,9 @@ import androidx.work.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.Duration
 import java.util.concurrent.TimeUnit
 
 private val android.content.Context.store by preferencesDataStore("leveling")
@@ -40,7 +43,11 @@ data class Player(val push:Int=0,val sit:Int=0,val squat:Int=0,val run:Int=0,val
 class MainActivity:ComponentActivity(){
  private val permission=registerForActivityResult(ActivityResultContracts.RequestPermission()){}
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState)
-  val request=PeriodicWorkRequestBuilder<DailyReminderWorker>(24,TimeUnit.HOURS).setInitialDelay(1,TimeUnit.HOURS).build()
+  val now=LocalDateTime.now()
+  var next=LocalDateTime.of(LocalDate.now(),LocalTime.of(20,30))
+  if(!next.isAfter(now))next=next.plusDays(1)
+  val delay=Duration.between(now,next).toMillis().coerceAtLeast(0)
+  val request=PeriodicWorkRequestBuilder<DailyReminderWorker>(24,TimeUnit.HOURS).setInitialDelay(delay,TimeUnit.MILLISECONDS).build()
   WorkManager.getInstance(this).enqueueUniquePeriodicWork("leveling-reminder",ExistingPeriodicWorkPolicy.UPDATE,request)
   if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(this,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)permission.launch(Manifest.permission.POST_NOTIFICATIONS)
   setContent{App(this)}
